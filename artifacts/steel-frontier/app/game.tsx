@@ -20,7 +20,7 @@ const ROT_SPEED = 0.0025;
 let enemyIdCounter = 0;
 function makeEnemy(type: EnemyType, x: number, y: number): Enemy {
   const tmpl = ENEMY_TEMPLATES[type];
-  return { ...tmpl, id: `e_${++enemyIdCounter}`, x, y, angle: 0, state: 'patrol' };
+  return { ...tmpl, id: `e_${++enemyIdCounter}`, x, y, angle: 0, state: 'patrol', lastAttack: 0 };
 }
 
 export default function GameScreen() {
@@ -169,19 +169,21 @@ export default function GameScreen() {
         if (dist < enemy.alertRadius) {
           if (dist < enemy.attackRadius) {
             enemy.state = 'attack';
-            // Deal damage to player
             const now = Date.now();
-            const dmg = enemy.damage * (0.8 + Math.random() * 0.4);
-            const armorAbsorb = Math.min(g.armor, dmg * 0.6);
-            g.armor = Math.max(0, g.armor - armorAbsorb);
-            g.health = Math.max(0, g.health - (dmg - armorAbsorb));
-            if (g.health <= 0) {
-              clearInterval(interval);
-              handleDeath();
-              return;
+            if (now - enemy.lastAttack >= enemy.attackCooldown) {
+              enemy.lastAttack = now;
+              const dmg = enemy.damage * (0.8 + Math.random() * 0.4);
+              const armorAbsorb = Math.min(g.armor, dmg * 0.6);
+              g.armor = Math.max(0, g.armor - armorAbsorb);
+              g.health = Math.max(0, g.health - (dmg - armorAbsorb));
+              if (g.health <= 0) {
+                clearInterval(interval);
+                handleDeath();
+                return;
+              }
+              setDamageFlash(true);
+              setTimeout(() => setDamageFlash(false), 200);
             }
-            setDamageFlash(true);
-            setTimeout(() => setDamageFlash(false), 200);
           } else {
             enemy.state = 'chase';
             const speed2 = enemy.speed;

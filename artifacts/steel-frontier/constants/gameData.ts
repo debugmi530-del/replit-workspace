@@ -34,6 +34,8 @@ export interface Enemy {
   state: 'patrol' | 'chase' | 'attack' | 'dead';
   alertRadius: number;
   attackRadius: number;
+  attackCooldown: number;
+  lastAttack: number;
   loot: { gold: number; ammoChance: number };
 }
 
@@ -127,13 +129,13 @@ export const ATTACHMENTS: Attachment[] = [
   { id: 'laser', type: 'laser', name: 'Лазерный прицел', description: '+20% точность', cost: 350, effect: { accuracy: 0.2 } },
 ];
 
-export const ENEMY_TEMPLATES: Record<EnemyType, Omit<Enemy, 'id' | 'x' | 'y' | 'angle' | 'state'>> = {
-  marauder: { type: 'marauder', name: 'Мародёр', health: 60, maxHealth: 60, damage: 10, speed: 0.03, alertRadius: 5, attackRadius: 1.2, loot: { gold: 15, ammoChance: 0.4 } },
-  mercenary: { type: 'mercenary', name: 'Наёмник', health: 120, maxHealth: 120, damage: 20, speed: 0.025, alertRadius: 7, attackRadius: 1.5, loot: { gold: 30, ammoChance: 0.6 } },
-  mutant: { type: 'mutant', name: 'Мутант', health: 80, maxHealth: 80, damage: 25, speed: 0.055, alertRadius: 4, attackRadius: 1.0, loot: { gold: 20, ammoChance: 0.2 } },
-  sniper: { type: 'sniper', name: 'Снайпер', health: 70, maxHealth: 70, damage: 40, speed: 0.01, alertRadius: 12, attackRadius: 8, loot: { gold: 40, ammoChance: 0.8 } },
-  berserker: { type: 'berserker', name: 'Берсерк', health: 200, maxHealth: 200, damage: 35, speed: 0.045, alertRadius: 6, attackRadius: 1.2, loot: { gold: 60, ammoChance: 0.5 } },
-  mega_mutant: { type: 'mega_mutant', name: 'Мегамутант', health: 1000, maxHealth: 1000, damage: 60, speed: 0.02, alertRadius: 15, attackRadius: 2.0, loot: { gold: 500, ammoChance: 1.0 } },
+export const ENEMY_TEMPLATES: Record<EnemyType, Omit<Enemy, 'id' | 'x' | 'y' | 'angle' | 'state' | 'lastAttack'>> = {
+  marauder:   { type: 'marauder',   name: 'Мародёр',    health: 60,   maxHealth: 60,   damage: 18,  speed: 0.03,  alertRadius: 5,  attackRadius: 1.2, attackCooldown: 1500, loot: { gold: 15,  ammoChance: 0.4 } },
+  mercenary:  { type: 'mercenary',  name: 'Наёмник',    health: 120,  maxHealth: 120,  damage: 25,  speed: 0.025, alertRadius: 7,  attackRadius: 1.5, attackCooldown: 1200, loot: { gold: 30,  ammoChance: 0.6 } },
+  mutant:     { type: 'mutant',     name: 'Мутант',     health: 80,   maxHealth: 80,   damage: 30,  speed: 0.055, alertRadius: 4,  attackRadius: 1.0, attackCooldown: 1000, loot: { gold: 20,  ammoChance: 0.2 } },
+  sniper:     { type: 'sniper',     name: 'Снайпер',    health: 70,   maxHealth: 70,   damage: 45,  speed: 0.01,  alertRadius: 12, attackRadius: 8,   attackCooldown: 2500, loot: { gold: 40,  ammoChance: 0.8 } },
+  berserker:  { type: 'berserker',  name: 'Берсерк',    health: 200,  maxHealth: 200,  damage: 40,  speed: 0.045, alertRadius: 6,  attackRadius: 1.2, attackCooldown: 800,  loot: { gold: 60,  ammoChance: 0.5 } },
+  mega_mutant:{ type: 'mega_mutant',name: 'Мегамутант', health: 1000, maxHealth: 1000, damage: 70,  speed: 0.02,  alertRadius: 15, attackRadius: 2.0, attackCooldown: 1500, loot: { gold: 500, ammoChance: 1.0 } },
 };
 
 export const QUESTS: Quest[] = [
