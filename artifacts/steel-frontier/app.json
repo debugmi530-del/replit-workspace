@@ -3,7 +3,7 @@
     "name": "Стальной Рубеж",
     "slug": "steel-frontier",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "landscape",
     "icon": "./assets/images/icon.png",
     "scheme": "steel-frontier",
     "userInterfaceStyle": "dark",
@@ -16,6 +16,7 @@
     "android": {
       "package": "com.steelfrontier.game",
       "versionCode": 1,
+      "screenOrientation": "landscape",
       "statusBar": {
         "hidden": true,
         "translucent": false
@@ -25,8 +26,13 @@
     },
     "ios": {
       "supportsTablet": false,
+      "requireFullScreen": true,
       "infoPlist": {
-        "UIStatusBarHidden": true
+        "UIStatusBarHidden": true,
+        "UISupportedInterfaceOrientations": [
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ]
       }
     },
     "web": {
