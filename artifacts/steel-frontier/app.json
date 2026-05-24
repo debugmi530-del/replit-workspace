@@ -14,11 +14,14 @@
       "backgroundColor": "#050508"
     },
     "android": {
+      "package": "com.steelfrontier.game",
+      "versionCode": 1,
       "statusBar": {
         "hidden": true,
         "translucent": false
       },
-      "softwareKeyboardLayoutMode": "pan"
+      "softwareKeyboardLayoutMode": "pan",
+      "permissions": []
     },
     "ios": {
       "supportsTablet": false,

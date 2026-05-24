@@ -6,51 +6,82 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
-    name: Build APK with EAS
+  build-apk:
+    name: Build APK (локальная сборка)
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v3
+        uses: pnpm/action-setup@v4
         with:
           version: 9
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Setup Expo + EAS
-        uses: expo/expo-github-action@v8
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+          distribution: 'temurin'
+          java-version: '17'
 
-      - name: Build Android APK (preview)
-        working-directory: artifacts/steel-frontier
-        run: eas build --platform android --profile preview --non-interactive --no-wait
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Wait and download APK
+      - name: Install SDK build tools
+        run: sdkmanager "build-tools;34.0.0" "platforms;android-34"
+
+      - name: Expo prebuild (generate native Android project)
         working-directory: artifacts/steel-frontier
         run: |
-          echo "Build submitted to EAS. Waiting for completion..."
-          BUILD_ID=$(eas build:list --platform android --status in-queue,in-progress --limit 1 --json 2>/dev/null | python3 -c "import sys,json; data=json.load(sys.stdin); print(data[0]['id'] if data else '')" 2>/dev/null || echo "")
-          if [ -n "$BUILD_ID" ]; then
-            echo "Build ID: $BUILD_ID"
-            eas build:view $BUILD_ID
-          fi
-          echo "APK will be available at: https://expo.dev/accounts/[your-account]/projects/steel-frontier/builds"
+          pnpm exec expo prebuild --platform android --no-install --clean
+        env:
+          EXPO_NO_TELEMETRY: 1
 
-      - name: Upload build info
+      - name: Make gradlew executable
+        working-directory: artifacts/steel-frontier/android
+        run: chmod +x gradlew
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('artifacts/steel-frontier/android/**/*.gradle*') }}
+          restore-keys: gradle-
+
+      - name: Build debug APK
+        working-directory: artifacts/steel-frontier/android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        env:
+          GRADLE_OPTS: "-Xmx4g -XX:MaxMetaspaceSize=512m"
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: build-info
-          path: artifacts/steel-frontier/eas.json
-          retention-days: 7
+          name: SteelFrontier-${{ github.run_number }}.apk
+          path: artifacts/steel-frontier/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Build summary
+        run: |
+          echo "## ✅ APK собран успешно" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Версия сборки:** #${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Коммит:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          APK_SIZE=$(du -sh artifacts/steel-frontier/android/app/build/outputs/apk/debug/app-debug.apk 2>/dev/null | cut -f1 || echo "N/A")
+          echo "**Размер APK:** $APK_SIZE" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "📱 **Установка:** Скачайте APK → перенесите на Android → включите «Установка из неизвестных источников» → установите." >> $GITHUB_STEP_SUMMARY
