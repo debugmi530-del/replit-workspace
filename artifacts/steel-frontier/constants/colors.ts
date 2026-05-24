@@ -1,0 +1,33 @@
+const colors = {
+  light: {
+    text: '#E8E0D0',
+    tint: '#C8A84B',
+    background: '#0A0A0C',
+    foreground: '#E8E0D0',
+    card: '#141418',
+    cardForeground: '#E8E0D0',
+    primary: '#C8A84B',
+    primaryForeground: '#0A0A0C',
+    secondary: '#1E1E24',
+    secondaryForeground: '#B0A898',
+    muted: '#1A1A20',
+    mutedForeground: '#666680',
+    accent: '#C8A84B',
+    accentForeground: '#0A0A0C',
+    destructive: '#CC2222',
+    destructiveForeground: '#FFFFFF',
+    border: '#2A2A34',
+    input: '#1E1E28',
+    health: '#22CC55',
+    armor: '#3388FF',
+    ammo: '#FF8800',
+    danger: '#CC2222',
+    gold: '#C8A84B',
+    success: '#22AA44',
+    overlay: 'rgba(0,0,0,0.75)',
+    hudBg: 'rgba(10,10,15,0.85)',
+  },
+  radius: 4,
+};
+
+export default colors;

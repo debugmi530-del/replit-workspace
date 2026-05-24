@@ -1,0 +1,56 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build APK with EAS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup Expo + EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build Android APK (preview)
+        working-directory: artifacts/steel-frontier
+        run: eas build --platform android --profile preview --non-interactive --no-wait
+
+      - name: Wait and download APK
+        working-directory: artifacts/steel-frontier
+        run: |
+          echo "Build submitted to EAS. Waiting for completion..."
+          BUILD_ID=$(eas build:list --platform android --status in-queue,in-progress --limit 1 --json 2>/dev/null | python3 -c "import sys,json; data=json.load(sys.stdin); print(data[0]['id'] if data else '')" 2>/dev/null || echo "")
+          if [ -n "$BUILD_ID" ]; then
+            echo "Build ID: $BUILD_ID"
+            eas build:view $BUILD_ID
+          fi
+          echo "APK will be available at: https://expo.dev/accounts/[your-account]/projects/steel-frontier/builds"
+
+      - name: Upload build info
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-info
+          path: artifacts/steel-frontier/eas.json
+          retention-days: 7

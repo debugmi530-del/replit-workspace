@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "Стальной Рубеж"
+version = "1.0.0"
+id = "artifacts/steel-frontier"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 22353
+
+[services.development]
+run = "pnpm --filter @workspace/steel-frontier run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/steel-frontier", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/steel-frontier", "run", "serve" ]
+
+[services.env]
+PORT = "22353"
+BASE_PATH = "/"
